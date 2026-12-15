@@ -6,8 +6,7 @@ Je fais ces outils pour aider mon fils, en 5e, à apprendre et à réviser. C'es
 
 - [Prépa dictée du brevet](https://tekio.org/prepa-dictee-brevet/) : cours pour préparer la dictée du brevet.
 - [OrthoStar](https://tekio.org/orthostar/) : jeu d'orthographe (lexique, grammaire, conjugaison).
-- [HistoStar](https://tekio.org/histostar/) : QCM d'histoire par chapitre.
-- [SVTStar](https://tekio.org/svtstar/) : QCM de SVT par chapitre.
+- [VerbStar](https://tekio.org/verbstar/) : jeu sur les verbes irréguliers anglais.
 
 En ligne : https://tekio.org/edustar/
 
