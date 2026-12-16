@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supprimer un joueur | EduStar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="manchot-menu.png">
+<link rel="stylesheet" href="edustar.css">
+</head>
+<body>
+<main>
+  <h1>Supprimer un joueur</h1>
+  <div id="content"></div>
+</main>
+<script>
+// Page non référencée : drop_profile.html?pseudo=XXXX supprime sur ce navigateur toutes les données locales du joueur
+// (listes, catégorie, étoiles, challenges, statistiques) dans EduStar et ses jeux, après confirmation.
+(function () {
+  var GAMES = ['orthostar', 'verbstar'];
+  var params = new URLSearchParams(location.search);
+  var wanted = (params.get('pseudo') || params.get('peudo') || '').trim();
+  var box = document.getElementById('content');
+
+  function line(text, cls) { var p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; box.append(p); return p; }
+  function button(label, cls, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', onClick);
+    return b;
+  }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+
+  /** Orthographes du joueur présentes dans la liste des joueurs d'un jeu (casse ignorée). */
+  function spellings() {
+    var found = [];
+    GAMES.forEach(function (g) {
+      var list = read(g + ':players_list');
+      (Array.isArray(list) ? list : []).forEach(function (n) {
+        if (typeof n === 'string' && n.toLowerCase() === wanted.toLowerCase() && found.indexOf(n) < 0) found.push(n);
+      });
+    });
+    return found;
+  }
+
+  /** Clés d'un joueur : `<jeu>:<rubrique>:<pseudo>` et `<jeu>:<rubrique>:<pseudo>:<suite>` (ex. challenge du mois). */
+  function keysOf(names) {
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      GAMES.forEach(function (g) {
+        if (!key || key.indexOf(g + ':') !== 0) return;
+        var rest = key.slice(g.length + 1), at = rest.indexOf(':');
+        if (at < 0 || rest.slice(0, at) === 'players_list') return;
+        var owner = rest.slice(at + 1);
+        if (names.some(function (n) { return owner === n || owner.indexOf(n + ':') === 0; })) keys.push(key);
+      });
+    }
+    return keys;
+  }
+
+  function drop(names) {
+    keysOf(names).forEach(function (k) { localStorage.removeItem(k); });
+    GAMES.forEach(function (g) {
+      var list = read(g + ':players_list');
+      if (Array.isArray(list)) localStorage.setItem(g + ':players_list', JSON.stringify(list.filter(function (n) { return names.indexOf(n) < 0; })));
+    });
+    if (names.indexOf(localStorage.getItem('edustar:selected')) >= 0) localStorage.removeItem('edustar:selected');
+  }
+
+  if (!wanted) { line('Indique le joueur dans l\'adresse : drop_profile.html?pseudo=XXXX'); return; }
+  var names = spellings();
+  if (!names.length) { line('Aucun joueur « ' + wanted + ' » sur ce navigateur.'); return; }
+  line('Vous êtes sûr ? Le joueur « ' + names[0] + ' » sera supprimé de ce navigateur, dans tous les jeux : étoiles, challenges, statistiques et catégorie. Cette action est définitive.', 'note');
+  line('Son profil en ligne et ses scores déjà publiés dans les groupes ne sont pas touchés.', 'note');
+  var actions = document.createElement('div');
+  actions.append(
+    button('Oui, supprimer ce joueur', 'btn primary', function () {
+      drop(names);
+      box.textContent = '';
+      line('Joueur « ' + names[0] + ' » supprimé de ce navigateur.');
+      var a = document.createElement('a'); a.href = 'profil.html'; a.textContent = 'Retour au profil'; box.append(a);
+    }),
+    ' ',
+    button('Annuler', 'btn ghost', function () { location.href = 'profil.html'; })
+  );
+  box.append(actions);
+})();
+</script>
+</body>
+</html>
