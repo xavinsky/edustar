@@ -67,7 +67,28 @@
     if (names.indexOf(localStorage.getItem('edustar:selected')) >= 0) localStorage.removeItem('edustar:selected');
   }
 
-  if (!wanted) { line('Indique le joueur dans l\'adresse : drop_profile.html?pseudo=XXXX'); return; }
+  if (!wanted) {
+    // Sans pseudo dans l'adresse : choix du joueur à supprimer parmi ceux de ce navigateur.
+    var all = [];
+    GAMES.forEach(function (g) {
+      var list = read(g + ':players_list');
+      (Array.isArray(list) ? list : []).forEach(function (n) {
+        if (typeof n === 'string' && all.every(function (m) { return m.toLowerCase() !== n.toLowerCase(); })) all.push(n);
+      });
+    });
+    if (!all.length) { line('Aucun joueur sur ce navigateur.'); return; }
+    line('Quel joueur supprimer de ce navigateur ?');
+    var grid = document.createElement('div');
+    grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:.5rem';
+    all.sort().forEach(function (n) {
+      grid.append(button(n, 'btn', function () { location.search = '?pseudo=' + encodeURIComponent(n); }));
+    });
+    box.append(grid);
+    var back = document.createElement('p');
+    back.innerHTML = '<a href="profil.html">Annuler</a>';
+    box.append(back);
+    return;
+  }
   var names = spellings();
   if (!names.length) { line('Aucun joueur « ' + wanted + ' » sur ce navigateur.'); return; }
   line('Vous êtes sûr ? Le joueur « ' + names[0] + ' » sera supprimé de ce navigateur, dans tous les jeux : étoiles, challenges, statistiques et catégorie. Cette action est définitive.', 'note');
