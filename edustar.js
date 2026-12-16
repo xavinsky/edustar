@@ -107,6 +107,17 @@
     });
   }
 
+  /** Cellule joueur : icône de catégorie, pseudo, puis la description entre parenthèses si elle existe. */
+  function playerCell(p) {
+    var wrap = document.createElement('span');
+    var icon = window.ScoringUI && window.ScoringUI.categoryIcon ? window.ScoringUI.categoryIcon(p.category, 22) : '';
+    wrap.innerHTML = icon;
+    wrap.append(p.name);
+    var description = window.PlayerUI ? window.PlayerUI.descriptionOf(p.name) : '';
+    if (description) wrap.append(' ', el('span', { style: 'color:var(--muted)', text: '(' + description + ')' }));
+    return wrap;
+  }
+
   function starsCell(value, cls) {
     return el('td', { class: 'num ' + (cls || '') }, [el('span', { class: 'stars', text: String(value) })]);
   }
@@ -249,7 +260,7 @@
     var rank = 0, last = null;
     var rows = listed.map(function (p, i) {
       if (p.total !== last) { rank = i + 1; last = p.total; }
-      return el('tr', {}, [el('td', { class: 'rank', text: String(rank) }), el('td', { text: p.name })]
+      return el('tr', {}, [el('td', { class: 'rank', text: String(rank) }), el('td', {}, [playerCell(p)])]
         .concat(GAMES.map(function (g) {
           return Object.prototype.hasOwnProperty.call(p.stars, g.id) ? starsCell(p.stars[g.id]) : el('td', { class: 'num empty', text: '-' });
         }))
