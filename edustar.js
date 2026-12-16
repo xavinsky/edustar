@@ -66,7 +66,7 @@
         if (!entry || typeof entry.name !== 'string') continue;
         var challengeMonth = entry.challengeMonth || FIRST_RELEASE_MONTH;
         players[entry.name.toLowerCase()] = {
-          name: entry.name, stars: Number(entry.totalStars) || 0,
+          name: entry.name, category: entry.category, stars: Number(entry.totalStars) || 0,
           challenge: challengeMonth === currentMonth() ? Number(entry.challenge) || 0 : 0,
         };
       }
@@ -80,7 +80,8 @@
     GAMES.forEach(function (game) {
       var found = readGame(game);
       Object.keys(found).forEach(function (key) {
-        var player = byName[key] || (byName[key] = { name: found[key].name, stars: {}, challenge: {}, total: 0 });
+        var player = byName[key] || (byName[key] = { name: found[key].name, category: found[key].category, stars: {}, challenge: {}, total: 0 });
+        player.category = player.category || found[key].category;
         player.stars[game.id] = found[key].stars;
         player.challenge[game.id] = found[key].challenge;
         player.total += found[key].stars;
@@ -124,6 +125,7 @@
     });
     return {
       getLocalUser: function () { return player.name; },
+      category: function () { return player.category; },
       metrics: metrics,
       onClose: function () { var c = document.getElementById('content'); if (c) { c.textContent = ''; renderProfile(c); } },
       buttonClass: 'btn primary',
