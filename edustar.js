@@ -152,6 +152,7 @@
     PlayerUI.configure({
       games: GAMES.map(function (g) { return g.id; }), primaryClass: 'btn primary', ghostClass: 'btn ghost',
       onChange: redraw,
+      helpUrl: 'aide.html',
     });
     var current = PlayerUI.selected();
     var player = current && readPlayers().filter(function (p) { return p.name.toLowerCase() === current.toLowerCase(); })[0];
