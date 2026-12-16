@@ -141,6 +141,7 @@
     return {
       getLocalUser: function () { return player.name; },
       category: function () { return player.category; },
+      onShared: function () { location.href = 'classement.html'; },
       metrics: metrics,
       buttonClass: 'btn primary',
     };
@@ -197,7 +198,25 @@
         .concat([starsCell(p.total, 'total')]));
     });
     target.append(el('table', {}, [el('thead', {}, [head]), el('tbody', {}, rows)]));
-    target.append(el('p', { class: 'note', text: 'Total des étoiles de tous les jeux, pour les joueurs de ce navigateur. Les classements de groupe, en ligne, sont dans chaque jeu.' }));
+    target.append(el('p', { class: 'note', text: 'Total des étoiles de tous les jeux, pour les joueurs de ce navigateur.' }));
+    renderGroupRankings(target, players);
+  }
+
+  /** Classements des groupes du joueur sélectionné, jeu par jeu : étoiles et challenge du mois. */
+  function renderGroupRankings(target, players) {
+    var current = selectedPlayer();
+    var player = current && players.filter(function (p) { return p.name.toLowerCase() === current.toLowerCase(); })[0];
+    if (!player || !window.ScoringUI) return;
+    var host = onlineHost(player), month = currentMonth();
+    host.local = host.metrics.map(function (m) {
+      var game = m.game, kind = m.name.indexOf('challenge') === 0 ? 'challenge' : 'stars';
+      var rows = players.map(function (p) { return { name: p.name, value: kind === 'stars' ? p.stars[game] || 0 : p.challenge[game] || 0, me: p === player }; })
+        .filter(function (r) { return r.value > 0; }).sort(function (a, b) { return b.value - a.value; });
+      return { metric: m.id, rows: rows };
+    });
+    var box = el('div');
+    target.append(el('h2', { text: 'Mes groupes' }), box);
+    window.ScoringUI.renderRanking(box, host);
   }
 
   window.EduStar = { renderNav: renderNav, renderProfile: renderProfile, renderRanking: renderRanking, readPlayers: readPlayers };
