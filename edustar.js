@@ -36,11 +36,24 @@
   }
 
   /** Barre du haut ; `current` : id de la page (`accueil`, `profil`, `classement`) ou du jeu. */
+  /** Joueur sélectionné (commun aux jeux), ou ''. */
+  function selectedPlayer() {
+    if (!window.PlayerUI) return '';
+    window.PlayerUI.configure({ games: GAMES.map(function (g) { return g.id; }) });
+    return window.PlayerUI.selected();
+  }
+  function profileLabel() { var name = selectedPlayer(); return name ? 'Profil ' + name : 'Profil'; }
+  /** Le menu affiche le joueur sélectionné : « Profil Léo ». */
+  function refreshNav() {
+    var link = document.querySelector('.nav a[href="profil.html"]');
+    if (link) link.textContent = profileLabel();
+  }
+
   function renderNav(current) {
     var items = PAGES.map(function (p) { return { id: p.id, name: p.name, url: p.url }; })
       .concat(GAMES.map(function (g) { return { id: g.id, name: g.name, url: g.url }; }));
     var list = el('ul', {}, items.map(function (item, i) {
-      var link = el('a', { class: 'item' + (item.id === current ? ' on' : ''), href: item.url, text: item.name });
+      var link = el('a', { class: 'item' + (item.id === current ? ' on' : ''), href: item.url, text: item.id === 'profil' ? profileLabel() : item.name });
       if (item.id === current) link.setAttribute('aria-current', 'page');
       var li = el('li', {}, [link]);
       return i === PAGES.length ? [el('li', { class: 'sep', 'aria-hidden': 'true' }), li] : [li];
@@ -144,15 +157,15 @@
 
   /** Profil : joueur sélectionné (ou choix du joueur), puis, pour le joueur sélectionné, ses groupes et ses scores par jeu. */
   function renderProfile(target) {
-    var redraw = function () { target.textContent = ''; renderProfile(target); };
-    var current = PlayerUI.selected();
-    var player = current && readPlayers().filter(function (p) { return p.name.toLowerCase() === current.toLowerCase(); })[0];
-    if (current && !player) player = { name: current, category: PlayerUI.categoryOf(current), stars: {}, challenge: {}, total: 0 };
+    var redraw = function () { target.textContent = ''; renderProfile(target); refreshNav(); };
     PlayerUI.configure({
       games: GAMES.map(function (g) { return g.id; }), primaryClass: 'btn primary', ghostClass: 'btn ghost',
       onEdit: function () { window.ScoringUI.configure(onlineHost(player)); window.ScoringUI.open(); },
       onChange: redraw,
     });
+    var current = PlayerUI.selected();
+    var player = current && readPlayers().filter(function (p) { return p.name.toLowerCase() === current.toLowerCase(); })[0];
+    if (current && !player) player = { name: current, category: PlayerUI.categoryOf(current), stars: {}, challenge: {}, total: 0 };
     var block = el('div');
     target.append(block);
     PlayerUI.render(block);
