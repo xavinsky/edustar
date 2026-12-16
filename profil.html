@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil | EduStar | tekio.org</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="manchot-menu.png">
+<link rel="stylesheet" href="edustar.css">
+</head>
+<body>
+<div id="menu"></div>
+<main>
+  <h1>Profil</h1>
+  <p class="intro">Les joueurs de ce navigateur et leurs étoiles dans chaque jeu.</p>
+  <div id="content"></div>
+</main>
+<script src="edustar.js"></script>
+<script>
+EduStar.renderNav('profil');
+EduStar.renderProfile(document.getElementById('content'));
+</script>
+</body>
+</html>

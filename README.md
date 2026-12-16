@@ -10,7 +10,20 @@ Je fais ces outils pour aider mon fils, en 5e, à apprendre et à réviser. C'es
 
 En ligne : https://tekio.org/edustar/
 
-Les liens vers les projets sont relatifs (`../orthostar/`…) : ils fonctionnent en ligne, où tous les sites sont voisins sur tekio.org, et en local quand les dépôts sont côte à côte. Chaque projet renvoie vers EduStar depuis sa barre du haut.
+## Pages et menu
+
+- `index.html` (Accueil) : la liste des jeux et des cours.
+- `profil.html` : les joueurs de ce navigateur et leurs étoiles dans chaque jeu.
+- `classement.html` : classement général, somme des étoiles de tous les jeux.
+- Menu commun (`edustar.js`) : Accueil, Profil, Classement, puis un lien par jeu. L'icône `tux.png` renvoie vers
+  tekio.org. Pour ajouter un jeu, l'ajouter à la liste `GAMES` de `edustar.js` et à l'accueil.
+
+Les étoiles sont lues dans le stockage local du navigateur : chaque jeu y tient une entrée
+`<jeu>:leaderboard:<joueur>` (nom, total d'étoiles), et les sites voisins de tekio.org partagent ce stockage. Un joueur
+est reconnu par son nom, sans tenir compte de la casse. Rien n'est envoyé sur le réseau ; les classements de groupe, en
+ligne, restent dans chaque jeu.
+
+Les liens vers les projets sont relatifs (`../orthostar/`…) : ils fonctionnent en ligne, où tous les sites sont voisins sur tekio.org, et en local quand les dépôts sont côte à côte. Chaque jeu renvoie vers EduStar par l'icône de sa barre du haut et par « Autres jeux ».
 
 ## Licence
 
