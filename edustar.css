@@ -68,6 +68,7 @@
 
   /* Barre du haut : même gabarit que les jeux et les sites de tekio.org (icône 36 px qui déborde de la barre) */
   .nav{
+    font-family:var(--font-text); font-size:15.5px;
     position:sticky; top:0; z-index:10; background:var(--nav-bg); box-shadow:var(--shadow);
     display:flex; align-items:center; gap:14px; padding:5px 12px; flex-wrap:wrap;
   }
