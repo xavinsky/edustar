@@ -166,6 +166,9 @@
     var online = el('div');
     target.append(online);
     PlayerUI.renderOnline(online, onlineHost(player));
+    var backup = el('div', { class: 'note' }, ['Sauvegarde et restauration depuis un autre poste : dans le profil de ',
+      el('a', { href: '../orthostar/#profil', text: 'OrthoStar' }), ' et de ', el('a', { href: '../verbstar/', text: 'VerbStar' }), ' (chaque jeu sauvegarde ses propres scores).']);
+    target.append(backup);
     var rows = GAMES.map(function (g) {
       var played = Object.prototype.hasOwnProperty.call(player.stars, g.id);
       var cells = [el('td', {}, [el('a', { href: g.url, text: g.name })]),
