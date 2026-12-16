@@ -119,8 +119,58 @@
     target.append(p);
   }
 
+  function readJson(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  function baseStars(r) {
+    if (!r || !r.victory) return 0;
+    return r.factor <= 0.1 ? 5 : r.factor <= 0.3 ? 4 : r.factor <= 0.5 ? 3 : r.factor <= 1 ? 2 : 1;
+  }
+
+  /** Sauvegarde globale : les scores de tous les jeux du joueur, au format commun { <jeu>: { <clé>: étoiles } }. */
+  function compileAll(name) {
+    var data = {};
+    GAMES.forEach(function (g) {
+      var entries = {}, records = readJson(g.id + ':records:' + name) || {};
+      Object.keys(records).forEach(function (k) {
+        var r = records[k], n = Math.max(0, baseStars(r) - ((r && r.handicap) || 0));
+        if (n > 0) entries[k + '@' + ((r && r.rev) || FIRST_RELEASE_MONTH)] = n;
+      });
+      var category = (readJson(g.id + ':profile:' + name) || {}).category || PlayerUI.categoryOf(name);
+      if (category) entries.category = category;
+      if (g.challenge) {
+        var c = readJson(g.id + ':challenge:' + name + ':' + currentMonth());
+        if (c && c.points > 0) entries['challenge:' + currentMonth()] = c.points;
+      }
+      data[g.id] = entries;
+    });
+    return data;
+  }
+
+  /** Ouvre chaque jeu dans un cadre caché : il range lui-même les scores en attente (sa révision d'exercice fait foi). */
+  function applyInGames() {
+    return Promise.all(GAMES.map(function (g) {
+      return new Promise(function (done) {
+        var frame = el('iframe', { src: g.url, hidden: '', title: g.name });
+        frame.onload = function () { setTimeout(function () { frame.remove(); done(); }, 1500); };
+        setTimeout(done, 8000);
+        document.body.append(frame);
+      });
+    }));
+  }
+
+  /** Restauration globale : crée le joueur s'il manque, dépose les scores de chaque jeu et fait ranger par les jeux. */
+  function restoreAll(localUser, data, result) {
+    var categories = GAMES.map(function (g) { return data && data[g.id] && data[g.id].category; }).filter(Boolean);
+    PlayerUI.configure({ games: GAMES.map(function (g) { return g.id; }) });
+    var exists = PlayerUI.players().some(function (n) { return n.toLowerCase() === localUser.toLowerCase(); });
+    GAMES.forEach(function (g) {
+      if (data && data[g.id]) localStorage.setItem(g.id + ':pending_restore:' + localUser, JSON.stringify(data[g.id]));
+    });
+    if (exists) PlayerUI.select(localUser); else PlayerUI.create(localUser, categories[0] || 1, result && result.description);
+    return applyInGames();
+  }
+
   /** Panneau de scores en ligne pour un joueur : un total d'étoiles par jeu, et le challenge d'OrthoStar. */
-  function onlineHost(player) {
+  function onlineHost(player, onRestored) {
     var month = currentMonth(), label = monthLabel(month), metrics = [];
     GAMES.forEach(function (g) {
       metrics.push({
@@ -140,6 +190,9 @@
     });
     return {
       getLocalUser: function () { return player.name; },
+      compile: function () { return compileAll(player.name); },
+      restore: restoreAll,
+      onRestored: onRestored,
       category: function () { return player.category; },
       onShared: function () { location.href = 'classement.html'; },
       metrics: metrics,
@@ -154,6 +207,7 @@
       games: GAMES.map(function (g) { return g.id; }), primaryClass: 'btn primary', ghostClass: 'btn ghost',
       onChange: redraw,
       helpUrl: 'aide.html',
+      restoreHost: function () { return { metrics: [], restore: restoreAll, onRestored: redraw, buttonClass: 'btn primary' }; },
     });
     var current = PlayerUI.selected();
     var player = current && readPlayers().filter(function (p) { return p.name.toLowerCase() === current.toLowerCase(); })[0];
@@ -165,10 +219,8 @@
     player.category = player.category || PlayerUI.categoryOf(current);
     var online = el('div');
     target.append(online);
-    PlayerUI.renderOnline(online, onlineHost(player));
-    var backup = el('div', { class: 'note' }, ['Sauvegarde et restauration depuis un autre poste : dans le profil de ',
-      el('a', { href: '../orthostar/#profil', text: 'OrthoStar' }), ' et de ', el('a', { href: '../verbstar/', text: 'VerbStar' }), ' (chaque jeu sauvegarde ses propres scores).']);
-    target.append(backup);
+    var backupBox = el('div');
+    PlayerUI.renderOnline(online, onlineHost(player, redraw), backupBox);
     var rows = GAMES.map(function (g) {
       var played = Object.prototype.hasOwnProperty.call(player.stars, g.id);
       var cells = [el('td', {}, [el('a', { href: g.url, text: g.name })]),
@@ -182,6 +234,7 @@
     target.append(el('h2', { text: 'Mes étoiles et challenges' }),
       el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Jeu' }), el('th', { class: 'num', text: 'Étoiles' }), el('th', { class: 'num', text: 'Challenge de ' + monthLabel(currentMonth()) })])]), el('tbody', {}, rows)]));
     target.append(el('p', { class: 'note', text: 'Ce profil reste sur ce navigateur. Le détail des scores est dans chaque jeu. Tes scores ne rejoignent un classement de groupe que si tu rejoins un groupe et que tu choisis de les partager.' }));
+    target.append(backupBox);
   }
 
   /** Classement général : somme des étoiles de tous les jeux, par joueur de ce navigateur. */
