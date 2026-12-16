@@ -12,7 +12,7 @@
     --size-text:16px; --size-h1:30px; --size-h2:22px;
   }
   @media (prefers-color-scheme: dark){
-    :root{
+    :root:not([data-theme="light"]){
       --bg:#0a0a0a; --surface:#1f1f1f; --text:#e6e8ee; --muted:#a3acbd;
       --shadow:0 5px 16px hsl(0 0% 0% / .7);
       --h1:#8aa6e6; --h2:#3fc4cc; --link:#3fc4cc; --badge-bg:#4e74c9;
@@ -21,6 +21,14 @@
       --line:#3a3f4d; --head-bg:#262b38; --head-text:#8aa6e6; --zebra:#181a20;
     }
   }
+:root[data-theme="dark"]{
+      --bg:#0a0a0a; --surface:#1f1f1f; --text:#e6e8ee; --muted:#a3acbd;
+      --shadow:0 5px 16px hsl(0 0% 0% / .7);
+      --h1:#8aa6e6; --h2:#3fc4cc; --link:#3fc4cc; --badge-bg:#4e74c9;
+      --gh:#eef1f6;
+      --nav-bg:hsl(0 0% 4%); --nav-text:hsl(222 55% 80%); --nav-hover:hsl(0 0% 14%); --nav-on:hsl(0 0% 20%);
+      --line:#3a3f4d; --head-bg:#262b38; --head-text:#8aa6e6; --zebra:#181a20;
+    }
   *{ box-sizing:border-box; }
   body{
     margin:0; min-height:100vh;
@@ -108,3 +116,8 @@
 .info{display:inline-flex;align-items:center;justify-content:center;width:1.1rem;height:1.1rem;margin-left:.4rem;border:2px solid var(--muted);border-radius:50%;color:var(--muted);font:700 .75rem/1 var(--font-text);vertical-align:middle;cursor:help;position:relative;top:-2px}
 .info:hover,.info:focus{color:var(--accent);border-color:var(--accent)}
 .info{text-decoration:none}
+
+/* Bouton de thème (theme.js), tout à droite de la barre du haut */
+.nav .theme-toggle{margin-left:auto; background:none; border:0; color:var(--nav-text); font:inherit; font-size:1.25em; line-height:1; cursor:pointer; padding:5px 10px; border-radius:6px;}
+.nav .theme-toggle:hover{background:var(--nav-hover);}
+.nav .version ~ .theme-toggle{margin-left:0;}
