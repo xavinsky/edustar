@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déconnexion | EduStar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="manchot-menu.png">
+<link rel="stylesheet" href="edustar.css">
+</head>
+<body>
+<main>
+  <h1>Déconnexion</h1>
+  <p id="msg"></p>
+  <p><a href="profil.html">Aller au profil</a></p>
+</main>
+<script>
+// Page non référencée : désélectionne le joueur courant d'EduStar et de ses jeux, pour essayer le mode sans joueur.
+// Aucune donnée n'est supprimée : le joueur se sélectionne de nouveau dans le profil.
+(function () {
+  var message = document.getElementById('msg');
+  try {
+    var before = localStorage.getItem('edustar:selected');
+    localStorage.removeItem('edustar:selected');
+    message.textContent = before ? 'Joueur « ' + before + ' » désélectionné : plus aucun joueur n\'est connecté.' : 'Aucun joueur n\'était sélectionné.';
+  } catch (e) {
+    message.textContent = 'Stockage du navigateur indisponible.';
+  }
+})();
+</script>
+</body>
+</html>
