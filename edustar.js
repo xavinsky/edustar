@@ -140,19 +140,8 @@
       getLocalUser: function () { return player.name; },
       category: function () { return player.category; },
       metrics: metrics,
-      onClose: function () { var c = document.getElementById('content'); if (c) { c.textContent = ''; renderProfile(c); } },
       buttonClass: 'btn primary',
     };
-  }
-
-  function onlineBlock(player) {
-    var box = el('div', { class: 'online' });
-    if (!window.ScoringUI) return box;
-    box.innerHTML = window.ScoringUI.groupsBlockHtml(player.name, { primaryClass: 'btn primary', ghostClass: 'btn ghost', noBackup: true });
-    Array.prototype.forEach.call(box.querySelectorAll('[data-sc-open]'), function (b) {
-      b.addEventListener('click', function () { window.ScoringUI.configure(onlineHost(player)); window.ScoringUI.open(); });
-    });
-    return box;
   }
 
   /** Profil : joueur sélectionné (ou choix du joueur), puis, pour le joueur sélectionné, ses groupes et ses scores par jeu. */
@@ -160,7 +149,6 @@
     var redraw = function () { target.textContent = ''; renderProfile(target); refreshNav(); };
     PlayerUI.configure({
       games: GAMES.map(function (g) { return g.id; }), primaryClass: 'btn primary', ghostClass: 'btn ghost',
-      onEdit: function () { window.ScoringUI.configure(onlineHost(player)); window.ScoringUI.open(); },
       onChange: redraw,
     });
     var current = PlayerUI.selected();
@@ -171,7 +159,9 @@
     PlayerUI.render(block);
     if (!player) return;
     player.category = player.category || PlayerUI.categoryOf(current);
-    target.append(el('h2', { text: 'Mes groupes' }), onlineBlock(player));
+    var online = el('div');
+    target.append(online);
+    PlayerUI.renderOnline(online, onlineHost(player));
     var rows = GAMES.map(function (g) {
       var played = Object.prototype.hasOwnProperty.call(player.stars, g.id);
       var cells = [el('td', {}, [el('a', { href: g.url, text: g.name })]),
