@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidage des classements en cache | EduStar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="manchot-menu.png">
+<link rel="stylesheet" href="edustar.css">
+</head>
+<body>
+<main>
+  <h1>Vidage des classements en cache</h1>
+  <p id="msg"></p>
+  <p><a href="classement.html">Aller au classement</a> · <a href="profil.html">Aller au profil</a></p>
+</main>
+<script>
+// Page non référencée, pour les essais : efface les classements gardés une heure dans ce navigateur (`scoring:lb:`) et les
+// repères « score déjà publié » (`scoring:published:`). Ni scores, ni joueurs, ni décompte des envois ne sont touchés.
+(function () {
+  var message = document.getElementById('msg');
+  try {
+    var prefixes = ['scoring:lb:', 'scoring:published:'], count = 0;
+    Object.keys(localStorage).forEach(function (key) {
+      if (prefixes.some(function (p) { return key.indexOf(p) === 0; })) { localStorage.removeItem(key); count++; }
+    });
+    message.textContent = count
+      ? count + ' entrée' + (count > 1 ? 's' : '') + ' effacée' + (count > 1 ? 's' : '') + ' : les classements seront relus sur le serveur.'
+      : 'Aucun classement en cache.';
+  } catch (e) {
+    message.textContent = 'Stockage du navigateur indisponible.';
+  }
+})();
+</script>
+</body>
+</html>
