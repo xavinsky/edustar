@@ -263,13 +263,7 @@
     var current = selectedPlayer();
     var player = current && players.filter(function (p) { return p.name.toLowerCase() === current.toLowerCase(); })[0];
     if (!player || !window.ScoringUI) return;
-    var host = onlineHost(player), month = currentMonth();
-    host.local = host.metrics.map(function (m) {
-      var game = m.game, kind = m.name.indexOf('challenge') === 0 ? 'challenge' : 'stars';
-      var rows = players.map(function (p) { return { name: p.name, value: kind === 'stars' ? p.stars[game] || 0 : p.challenge[game] || 0, me: p === player }; })
-        .filter(function (r) { return r.value > 0; }).sort(function (a, b) { return b.value - a.value; });
-      return { metric: m.id, rows: rows };
-    });
+    var host = onlineHost(player);
     var box = el('div');
     target.append(el('h2', { text: 'Mes groupes' }), box);
     window.ScoringUI.renderRanking(box, host);
