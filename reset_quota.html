@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réinitialisation des envois | EduStar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="manchot-menu.png">
+<link rel="stylesheet" href="edustar.css">
+</head>
+<body>
+<main>
+  <h1>Réinitialisation des envois</h1>
+  <p id="msg"></p>
+  <p><a href="profil.html">Aller au profil</a></p>
+</main>
+<script>
+// Page non référencée, pour les essais : remet à zéro le décompte des envois de scores du jour (3 par score et par groupe).
+// Le décompte est tenu dans ce navigateur seulement ; aucun score ni joueur n'est touché.
+(function () {
+  var message = document.getElementById('msg');
+  try {
+    var had = localStorage.getItem('scoring:quota') !== null;
+    localStorage.removeItem('scoring:quota');
+    message.textContent = had ? 'Décompte des envois du jour remis à zéro : trois nouveaux envois par score et par groupe.' : 'Aucun envoi n\'était décompté aujourd\'hui.';
+  } catch (e) {
+    message.textContent = 'Stockage du navigateur indisponible.';
+  }
+})();
+</script>
+</body>
+</html>
