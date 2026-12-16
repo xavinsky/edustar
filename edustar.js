@@ -5,9 +5,14 @@
 // rien écrire.
 (function () {
   var GAMES = [
-    { id: 'orthostar', name: 'OrthoStar', url: '../orthostar/' },
+    { id: 'orthostar', name: 'OrthoStar', url: '../orthostar/', challenge: true },
     { id: 'verbstar', name: 'VerbStar', url: '../verbstar/' },
   ];
+  // Mois de la première version : base des records sans mois (identique à FIRST_RELEASE_MONTH des jeux).
+  var FIRST_RELEASE_MONTH = '2026-12';
+
+  function currentMonth() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function monthLabel(m) { var p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
   var PAGES = [
     { id: 'accueil', name: 'Accueil', url: 'index.html' },
     { id: 'profil', name: 'Profil', url: 'profil.html' },
@@ -59,7 +64,11 @@
         if (!key || key.indexOf(prefix) !== 0) continue;
         var entry = JSON.parse(localStorage.getItem(key));
         if (!entry || typeof entry.name !== 'string') continue;
-        players[entry.name.toLowerCase()] = { name: entry.name, stars: Number(entry.totalStars) || 0 };
+        var challengeMonth = entry.challengeMonth || FIRST_RELEASE_MONTH;
+        players[entry.name.toLowerCase()] = {
+          name: entry.name, stars: Number(entry.totalStars) || 0,
+          challenge: challengeMonth === currentMonth() ? Number(entry.challenge) || 0 : 0,
+        };
       }
     } catch (e) { /* stockage indisponible : aucun joueur */ }
     return players;
@@ -71,8 +80,9 @@
     GAMES.forEach(function (game) {
       var found = readGame(game);
       Object.keys(found).forEach(function (key) {
-        var player = byName[key] || (byName[key] = { name: found[key].name, stars: {}, total: 0 });
+        var player = byName[key] || (byName[key] = { name: found[key].name, stars: {}, challenge: {}, total: 0 });
         player.stars[game.id] = found[key].stars;
+        player.challenge[game.id] = found[key].challenge;
         player.total += found[key].stars;
       });
     });
@@ -93,6 +103,43 @@
     target.append(p);
   }
 
+  /** Panneau de scores en ligne pour un joueur : un total d'étoiles par jeu, et le challenge d'OrthoStar. */
+  function onlineHost(player) {
+    var month = currentMonth(), label = monthLabel(month), metrics = [];
+    GAMES.forEach(function (g) {
+      metrics.push({
+        id: g.id + '/stars:' + month, name: 'stars:' + month, game: g.id,
+        label: g.name + ' : total d\'étoiles de ' + label,
+        format: function (v) { return '★ ' + v; },
+        value: function () { return player.stars[g.id] || 0; },
+      });
+      if (g.challenge) {
+        metrics.push({
+          id: g.id + '/challenge:' + month, name: 'challenge:' + month, game: g.id,
+          label: g.name + ' : challenge total de ' + label,
+          format: function (v) { return v + ' pts'; },
+          value: function () { return player.challenge[g.id] || 0; },
+        });
+      }
+    });
+    return {
+      getLocalUser: function () { return player.name; },
+      metrics: metrics,
+      onClose: function () { var c = document.getElementById('content'); if (c) { c.textContent = ''; renderProfile(c); } },
+      buttonClass: 'btn primary',
+    };
+  }
+
+  function onlineBlock(player) {
+    var box = el('div', { class: 'online' });
+    if (!window.ScoringUI) return box;
+    box.innerHTML = window.ScoringUI.groupsBlockHtml(player.name, { primaryClass: 'btn primary', ghostClass: 'btn ghost', noBackup: true });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-sc-open]'), function (b) {
+      b.addEventListener('click', function () { window.ScoringUI.configure(onlineHost(player)); window.ScoringUI.open(); });
+    });
+    return box;
+  }
+
   /** Profil : un bloc par joueur, avec ses étoiles dans chaque jeu. */
   function renderProfile(target) {
     var players = readPlayers();
@@ -110,10 +157,11 @@
       grid.append(el('section', { class: 'player' }, [
         el('h2', { text: p.name }),
         el('table', {}, [el('tbody', {}, rows)]),
+        onlineBlock(p),
       ]));
     });
     target.append(grid);
-    target.append(el('p', { class: 'note', text: 'Les étoiles viennent des jeux joués sur ce navigateur. Le détail, les groupes et le partage des scores sont dans le profil de chaque jeu.' }));
+    target.append(el('p', { class: 'note', text: 'Ce profil reste sur ce navigateur. Tes scores ne rejoignent un classement de groupe que si tu rejoins un groupe et que tu choisis de les partager.' }));
   }
 
   /** Classement général : somme des étoiles de tous les jeux, par joueur de ce navigateur. */

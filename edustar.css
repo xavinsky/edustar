@@ -99,3 +99,9 @@
   .empty{ color:var(--muted); }
   .note{ color:var(--muted); margin:.6rem 0 0; }
   td a{ color:var(--link); }
+
+.online{ margin-top:.5rem; }
+.online .actions{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.4rem; }
+.btn{ font:inherit; padding:5px 12px; border:1px solid var(--accent); border-radius:6px; cursor:pointer; background:transparent; color:var(--accent); }
+.btn.primary{ background:var(--accent); color:#fff; }
+.btn:hover{ filter:brightness(.92); transform:translateY(-1px); }

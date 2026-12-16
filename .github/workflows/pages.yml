@@ -22,7 +22,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: mkdir _site && cp index.html profil.html classement.html edustar.css edustar.js manchot-ecolier.png manchot-menu.png _site/
+      - run: mkdir _site && cp index.html profil.html classement.html edustar.css edustar.js manchot-ecolier.png manchot-menu.png scoring-edustar.js scoring-ui.js _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
