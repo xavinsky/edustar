@@ -105,7 +105,3 @@
 .btn{ font:inherit; padding:5px 12px; border:1px solid var(--accent); border-radius:6px; cursor:pointer; background:transparent; color:var(--accent); }
 .btn.primary{ background:var(--accent); color:#fff; }
 .btn:hover{ filter:brightness(.92); transform:translateY(-1px); }
-.newplayer{ margin:.5rem 0; }
-.newform{ margin-top:.5rem; padding:.5rem; background:var(--surface); box-shadow:var(--shadow); display:grid; gap:.4rem; max-width:28rem; }
-.newform input[type=text]{ font:inherit; padding:4px 8px; }
-.newform .msg{ margin:0; color:#b3261e; font-weight:600; }

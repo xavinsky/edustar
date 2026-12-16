@@ -104,46 +104,6 @@
     target.append(p);
   }
 
-  /** Crée un joueur dans tous les jeux (liste des joueurs, catégorie, entrée de classement), au format des jeux. */
-  function createPlayer(name, category) {
-    GAMES.forEach(function (g) {
-      var listKey = g.id + ':players_list', list = [];
-      try { list = JSON.parse(localStorage.getItem(listKey)) || []; } catch (e) { list = []; }
-      if (list.indexOf(name) < 0) list.push(name);
-      localStorage.setItem(listKey, JSON.stringify(list));
-      localStorage.setItem(g.id + ':profile:' + name, JSON.stringify({ category: category }));
-      var entryKey = g.id + ':leaderboard:' + name;
-      if (!localStorage.getItem(entryKey)) localStorage.setItem(entryKey, JSON.stringify({ name: name, category: category, totalStars: 0 }));
-    });
-  }
-
-  /** Formulaire « Nouveau joueur » : pseudo et catégorie (aucune présélection). */
-  function newPlayerForm(onCreated) {
-    var box = el('div', { class: 'newplayer' });
-    var open = el('button', { type: 'button', class: 'btn primary', text: 'Nouveau joueur' });
-    var form = el('form', { class: 'newform', hidden: true });
-    var nick = el('input', { type: 'text', maxlength: '20', autocomplete: 'off', placeholder: 'Mon pseudo' });
-    var radios = [[1, 'collégien ou étranger'], [2, 'lycéen ou adulte']].map(function (c) {
-      var r = el('input', { type: 'radio', name: 'cat', value: String(c[0]) });
-      return el('label', {}, [r, ' ' + c[1] + ' ']);
-    });
-    var msg = el('p', { class: 'msg' });
-    form.append(el('label', {}, ['Pseudo du joueur ', nick]), el('div', {}, [el('span', { text: 'Je suis : ' })].concat(radios)),
-      el('button', { type: 'submit', class: 'btn primary', text: 'Créer le joueur' }), msg);
-    open.addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) nick.focus(); });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = nick.value.trim(), chosen = form.querySelector('input[name="cat"]:checked');
-      if (!name) { msg.textContent = 'Indique un pseudo.'; return; }
-      if (!chosen) { msg.textContent = 'Choisis ta catégorie : collégien ou adulte.'; return; }
-      if (readPlayers().some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) { msg.textContent = 'Ce pseudo existe déjà sur ce navigateur.'; return; }
-      try { createPlayer(name, Number(chosen.value)); } catch (err) { msg.textContent = 'Stockage du navigateur indisponible.'; return; }
-      onCreated();
-    });
-    box.append(open, form);
-    return box;
-  }
-
   /** Panneau de scores en ligne pour un joueur : un total d'étoiles par jeu, et le challenge d'OrthoStar. */
   function onlineHost(player) {
     var month = currentMonth(), label = monthLabel(month), metrics = [];
@@ -182,29 +142,36 @@
     return box;
   }
 
-  /** Profil : un bloc par joueur, avec ses étoiles dans chaque jeu. */
+  /** Profil : joueur sélectionné (ou choix du joueur), puis, pour le joueur sélectionné, ses groupes et ses scores par jeu. */
   function renderProfile(target) {
-    var players = readPlayers();
-    target.append(newPlayerForm(function () { target.textContent = ''; renderProfile(target); }));
-    if (players.length === 0) return emptyMessage(target);
-    var grid = el('div', { class: 'players' });
-    players.forEach(function (p) {
-      var rows = GAMES.map(function (g) {
-        var played = Object.prototype.hasOwnProperty.call(p.stars, g.id);
-        return el('tr', {}, [
-          el('td', {}, [el('a', { href: g.url, text: g.name })]),
-          played ? starsCell(p.stars[g.id]) : el('td', { class: 'num empty', text: 'pas joué' }),
-        ]);
-      });
-      rows.push(el('tr', {}, [el('td', { class: 'total', text: 'Total' }), starsCell(p.total, 'total')]));
-      grid.append(el('section', { class: 'player' }, [
-        el('h2', { text: p.name }),
-        el('table', {}, [el('tbody', {}, rows)]),
-        onlineBlock(p),
-      ]));
+    var redraw = function () { target.textContent = ''; renderProfile(target); };
+    var current = PlayerUI.selected();
+    var player = current && readPlayers().filter(function (p) { return p.name.toLowerCase() === current.toLowerCase(); })[0];
+    if (current && !player) player = { name: current, category: PlayerUI.categoryOf(current), stars: {}, challenge: {}, total: 0 };
+    PlayerUI.configure({
+      games: GAMES.map(function (g) { return g.id; }), primaryClass: 'btn primary', ghostClass: 'btn ghost',
+      onEdit: function () { window.ScoringUI.configure(onlineHost(player)); window.ScoringUI.open(); },
+      onChange: redraw,
     });
-    target.append(grid);
-    target.append(el('p', { class: 'note', text: 'Ce profil reste sur ce navigateur. Tes scores ne rejoignent un classement de groupe que si tu rejoins un groupe et que tu choisis de les partager.' }));
+    var block = el('div');
+    target.append(block);
+    PlayerUI.render(block);
+    if (!player) return;
+    player.category = player.category || PlayerUI.categoryOf(current);
+    target.append(el('h2', { text: 'Mes groupes' }), onlineBlock(player));
+    var rows = GAMES.map(function (g) {
+      var played = Object.prototype.hasOwnProperty.call(player.stars, g.id);
+      var cells = [el('td', {}, [el('a', { href: g.url, text: g.name })]),
+        played ? starsCell(player.stars[g.id]) : el('td', { class: 'num empty', text: 'pas joué' })];
+      cells.push(g.challenge
+        ? el('td', { class: 'num', text: player.challenge[g.id] ? player.challenge[g.id] + ' pts' : '-' })
+        : el('td', { class: 'num empty', text: '' }));
+      return el('tr', {}, cells);
+    });
+    rows.push(el('tr', {}, [el('td', { class: 'total', text: 'Total' }), starsCell(player.total, 'total'), el('td')]));
+    target.append(el('h2', { text: 'Mes étoiles et challenges' }),
+      el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Jeu' }), el('th', { class: 'num', text: 'Étoiles' }), el('th', { class: 'num', text: 'Challenge de ' + monthLabel(currentMonth()) })])]), el('tbody', {}, rows)]));
+    target.append(el('p', { class: 'note', text: 'Ce profil reste sur ce navigateur. Le détail des scores est dans chaque jeu. Tes scores ne rejoignent un classement de groupe que si tu rejoins un groupe et que tu choisis de les partager.' }));
   }
 
   /** Classement général : somme des étoiles de tous les jeux, par joueur de ce navigateur. */
