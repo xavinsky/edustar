@@ -241,11 +241,13 @@
   function renderRanking(target) {
     var players = readPlayers();
     if (players.length === 0) return emptyMessage(target);
+    var listed = players.filter(function (p) { return p.total > 0; });
+    if (listed.length === 0) { target.append(el('p', { class: 'empty', text: 'Aucune étoile gagnée pour le moment.' })); return renderGroupRankings(target, players); }
     var head = el('tr', {}, [el('th', { class: 'num', text: '#' }), el('th', { text: 'Joueur' })]
       .concat(GAMES.map(function (g) { return el('th', { class: 'num', text: g.name }); }))
       .concat([el('th', { class: 'num', text: 'Total' })]));
     var rank = 0, last = null;
-    var rows = players.map(function (p, i) {
+    var rows = listed.map(function (p, i) {
       if (p.total !== last) { rank = i + 1; last = p.total; }
       return el('tr', {}, [el('td', { class: 'rank', text: String(rank) }), el('td', { text: p.name })]
         .concat(GAMES.map(function (g) {
