@@ -73,7 +73,6 @@
   }
   .nav .home-link{ display:flex; flex:none; margin:-7px 0; filter:drop-shadow(0 0 2px rgba(255,255,255,.65)); }
   .nav .home-link:hover{ filter:brightness(1.15); }
-  .nav .home-link + .home-link{ margin-left:-6px; }
   .nav .brand{ font-family:var(--font-title); font-weight:700; color:var(--nav-text); text-decoration:none; font-size:1.08em; }
   .nav ul{ flex-direction:row; flex-wrap:wrap; gap:3px; }
   .nav li{ background:none; box-shadow:none; padding:0; display:block; }

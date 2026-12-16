@@ -15,8 +15,7 @@ En ligne : https://tekio.org/edustar/
 - `index.html` (Accueil) : la liste des jeux et des cours.
 - `profil.html` : les joueurs de ce navigateur et leurs étoiles dans chaque jeu.
 - `classement.html` : classement général, somme des étoiles de tous les jeux.
-- Menu commun (`edustar.js`) : Accueil, Profil, Classement, puis un lien par jeu. L'icône `tux.png` renvoie vers
-  tekio.org. Pour ajouter un jeu, l'ajouter à la liste `GAMES` de `edustar.js` et à l'accueil.
+- Menu commun (`edustar.js`) : Accueil, Profil, Classement, puis un lien par jeu. Pour ajouter un jeu, l'ajouter à la liste `GAMES` de `edustar.js` et à l'accueil.
 
 Les étoiles sont lues dans le stockage local du navigateur : chaque jeu y tient une entrée
 `<jeu>:leaderboard:<joueur>` (nom, total d'étoiles), et les sites voisins de tekio.org partagent ce stockage. Un joueur

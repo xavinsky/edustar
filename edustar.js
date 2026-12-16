@@ -41,7 +41,6 @@
       return i === PAGES.length ? [el('li', { class: 'sep', 'aria-hidden': 'true' }), li] : [li];
     }).reduce(function (all, part) { return all.concat(part); }, []));
     var nav = el('nav', { class: 'nav' }, [
-      homeLink('https://tekio.org/', 'Retour à tekio.org', 'tux.png', 'tekio.org'),
       homeLink('index.html', 'EduStar', 'manchot-menu.png', 'EduStar'),
       el('a', { class: 'brand', href: 'index.html', text: 'EduStar' }),
       list,
