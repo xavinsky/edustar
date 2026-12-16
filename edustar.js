@@ -13,6 +13,7 @@
 
   function currentMonth() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
   function monthLabel(m) { var p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
+  var HELP = { id: 'aide', name: 'ⓘ', url: 'aide.html', title: 'Aide : joueurs locaux, groupes, scores' };
   var PAGES = [
     { id: 'accueil', name: 'Accueil', url: 'index.html' },
     { id: 'profil', name: 'Profil', url: 'profil.html' },
@@ -51,9 +52,10 @@
 
   function renderNav(current) {
     var items = PAGES.map(function (p) { return { id: p.id, name: p.name, url: p.url }; })
-      .concat(GAMES.map(function (g) { return { id: g.id, name: g.name, url: g.url }; }));
+      .concat(GAMES.map(function (g) { return { id: g.id, name: g.name, url: g.url }; }))
+      .concat([HELP]);
     var list = el('ul', {}, items.map(function (item, i) {
-      var link = el('a', { class: 'item' + (item.id === current ? ' on' : ''), href: item.url, text: item.id === 'profil' ? profileLabel() : item.name });
+      var link = el('a', { class: 'item' + (item.id === current ? ' on' : ''), title: item.title || item.name, href: item.url, text: item.id === 'profil' ? profileLabel() : item.name });
       if (item.id === current) link.setAttribute('aria-current', 'page');
       var li = el('li', {}, [link]);
       return i === PAGES.length ? [el('li', { class: 'sep', 'aria-hidden': 'true' }), li] : [li];
