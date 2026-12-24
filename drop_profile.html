@@ -17,7 +17,7 @@
 // Page non référencée : drop_profile.html?pseudo=XXXX supprime sur ce navigateur toutes les données locales du joueur
 // (listes, catégorie, étoiles, challenges, statistiques) dans EduStar et ses jeux, après confirmation.
 (function () {
-  var GAMES = ['orthostar', 'verbstar'];
+  var GAMES = ['orthostar', 'verbstar', 'atlasstar', 'hablastar'];
   var params = new URLSearchParams(location.search);
   var wanted = (params.get('pseudo') || params.get('peudo') || '').trim();
   var box = document.getElementById('content');

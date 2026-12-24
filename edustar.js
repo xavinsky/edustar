@@ -7,7 +7,11 @@
   var GAMES = [
     { id: 'orthostar', name: 'OrthoStar', url: '../orthostar/', challenge: true },
     { id: 'verbstar', name: 'VerbStar', url: '../verbstar/' },
+    { id: 'atlasstar', name: 'AtlasStar', url: '../atlasstar/', challenge: true, online: false },
+    { id: 'hablastar', name: 'HablaStar', url: '../hablastar/', challenge: true, online: false },
   ];
+  // Jeux connus du serveur de scores : eux seuls sont dans le partage en ligne et la sauvegarde (`online: false` sinon).
+  var ONLINE_GAMES = GAMES.filter(function (g) { return g.online !== false; });
   // Mois de la première version : base des records sans mois (identique à FIRST_RELEASE_MONTH des jeux).
   var FIRST_RELEASE_MONTH = '2026-12';
 
@@ -139,7 +143,7 @@
   /** Sauvegarde globale : les scores de tous les jeux du joueur, au format commun { <jeu>: { <clé>: étoiles } }. */
   function compileAll(name) {
     var data = {};
-    GAMES.forEach(function (g) {
+    ONLINE_GAMES.forEach(function (g) {
       var entries = {}, records = readJson(g.id + ':records:' + name) || {};
       Object.keys(records).forEach(function (k) {
         var r = records[k], n = Math.max(0, baseStars(r) - ((r && r.handicap) || 0));
@@ -158,7 +162,7 @@
 
   /** Ouvre chaque jeu dans un cadre caché : il range lui-même les scores en attente (sa révision d'exercice fait foi). */
   function applyInGames() {
-    return Promise.all(GAMES.map(function (g) {
+    return Promise.all(ONLINE_GAMES.map(function (g) {
       return new Promise(function (done) {
         var frame = el('iframe', { src: g.url, hidden: '', title: g.name });
         frame.onload = function () { setTimeout(function () { frame.remove(); done(); }, 1500); };
@@ -170,10 +174,10 @@
 
   /** Restauration globale : crée le joueur s'il manque, dépose les scores de chaque jeu et fait ranger par les jeux. */
   function restoreAll(localUser, data, result) {
-    var categories = GAMES.map(function (g) { return data && data[g.id] && data[g.id].category; }).filter(Boolean);
+    var categories = ONLINE_GAMES.map(function (g) { return data && data[g.id] && data[g.id].category; }).filter(Boolean);
     PlayerUI.configure({ games: GAMES.map(function (g) { return g.id; }) });
     var exists = PlayerUI.players().some(function (n) { return n.toLowerCase() === localUser.toLowerCase(); });
-    GAMES.forEach(function (g) {
+    ONLINE_GAMES.forEach(function (g) {
       if (data && data[g.id]) localStorage.setItem(g.id + ':pending_restore:' + localUser, JSON.stringify(data[g.id]));
     });
     if (exists) PlayerUI.select(localUser); else PlayerUI.create(localUser, categories[0] || 1, result && result.description);
@@ -183,7 +187,7 @@
   /** Panneau de scores en ligne pour un joueur : un total d'étoiles par jeu, et le challenge d'OrthoStar. */
   function onlineHost(player, onRestored) {
     var month = currentMonth(), label = monthLabel(month), metrics = [];
-    GAMES.forEach(function (g) {
+    ONLINE_GAMES.forEach(function (g) {
       metrics.push({
         id: g.id + '/stars:' + month, name: 'stars:' + month, game: g.id,
         label: g.name + ' : total d\'étoiles de ' + label,
