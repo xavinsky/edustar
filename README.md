@@ -9,6 +9,7 @@ Je fais ces outils pour aider mon fils, en 5e, à apprendre et à réviser. C'es
 - [VerbStar](https://tekio.org/verbstar/) : jeu sur les verbes anglais.
 - [AtlasStar](https://tekio.org/atlasstar/) : jeu d'histoire et géographie 5e, avec son [cours](https://tekio.org/prepa-histoire-geo/).
 - [HablaStar](https://tekio.org/hablastar/) : jeu d'espagnol 5e, avec son [cours](https://tekio.org/prepa-espagnol/).
+- [Bac : SVT, spécialité première](https://tekio.org/bac-premiere-spe-svt/) : cours de SVT, niveau lycée.
 
 En ligne : https://tekio.org/edustar/
 
