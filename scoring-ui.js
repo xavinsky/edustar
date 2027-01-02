@@ -463,6 +463,8 @@
     var toggle = body.querySelector('[data-toggle=sc-restoreform]');
     if (toggle) toggle.parentNode.remove();
     form.hidden = false;
+    // Sur un poste neuf, aucun autre panneau n'a initialisé le client.
+    if (root.Scoring) root.Scoring.ready().catch(function (error) { $('sc-status').textContent = message(error); });
     bindRestore();
   }
 
