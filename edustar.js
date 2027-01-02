@@ -7,8 +7,8 @@
   var GAMES = [
     { id: 'orthostar', name: 'OrthoStar', url: '../orthostar/', challenge: true },
     { id: 'verbstar', name: 'VerbStar', url: '../verbstar/' },
-    { id: 'atlasstar', name: 'AtlasStar', url: '../atlasstar/', challenge: true, online: false },
-    { id: 'hablastar', name: 'HablaStar', url: '../hablastar/', challenge: true, online: false },
+    { id: 'atlasstar', name: 'AtlasStar', url: '../atlasstar/', challenge: true },
+    { id: 'hablastar', name: 'HablaStar', url: '../hablastar/', challenge: true },
   ];
   // Jeux connus du serveur de scores : eux seuls sont dans le partage en ligne et la sauvegarde (`online: false` sinon).
   var ONLINE_GAMES = GAMES.filter(function (g) { return g.online !== false; });

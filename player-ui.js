@@ -200,7 +200,7 @@
 
   // Scores partageables du joueur pour tous les jeux, lus dans le stockage local (entrée `<jeu>:leaderboard:<pseudo>` que
   // chaque jeu tient à jour) : le formulaire de partage propose ainsi les scores de n'importe quel jeu, où qu'il soit.
-  var SHARE_GAMES = [{ id: 'orthostar', name: 'OrthoStar', challenge: true }, { id: 'verbstar', name: 'VerbStar' }];
+  var SHARE_GAMES = [{ id: 'orthostar', name: 'OrthoStar', challenge: true }, { id: 'verbstar', name: 'VerbStar' }, { id: 'atlasstar', name: 'AtlasStar', challenge: true }, { id: 'hablastar', name: 'HablaStar', challenge: true }];
   var FIRST_RELEASE_MONTH = '2026-12';
   function shareMetrics(name) {
     var d = new Date(), month = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
